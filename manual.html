@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Butterfly Chaos — Manual</title>
+<style>
+  :root {
+    --bg: #0c0c10;
+    --surface: #14141a;
+    --surface2: #1a1a24;
+    --border: #2a2a3a;
+    --text: #d0cce0;
+    --text-dim: #8884a0;
+    --accent: #b08cff;
+    --accent-dim: #6a5a8a;
+    --red: #f04848;
+    --green: #30e848;
+    --blue: #4888f0;
+    --orange: #f0a030;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+    letter-spacing: -0.5px;
+  }
+
+  h1 span {
+    font-weight: 300;
+    color: var(--text-dim);
+    font-size: 0.55em;
+    display: block;
+    margin-top: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  h2 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-top: 48px;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-top: 28px;
+    margin-bottom: 10px;
+  }
+
+  p { margin-bottom: 14px; }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { color: #e0daf0; }
+  em { color: var(--text-dim); font-style: italic; }
+
+  code {
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    background: var(--surface2);
+    color: var(--accent);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 0.88em;
+  }
+
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin-bottom: 16px;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.85em;
+    line-height: 1.5;
+    color: var(--text-dim);
+  }
+
+  ul, ol {
+    margin-bottom: 14px;
+    padding-left: 24px;
+  }
+  li { margin-bottom: 6px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+    font-size: 0.92em;
+  }
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    background: var(--surface2);
+    color: var(--accent);
+    font-weight: 600;
+    border-bottom: 2px solid var(--border);
+  }
+  td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  tr:last-child td { border-bottom: none; }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 40px 0;
+  }
+
+  .subtitle { color: var(--text-dim); font-size: 1.05em; margin-bottom: 32px; }
+
+  .interface-diagram {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin: 20px 0;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    grid-template-rows: auto auto;
+    gap: 12px;
+    font-size: 0.85em;
+  }
+
+  .interface-header {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .interface-title {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 1.1em;
+    letter-spacing: 1px;
+  }
+
+  .interface-btn {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 2px 10px;
+    color: var(--text-dim);
+    font-size: 0.85em;
+  }
+
+  .interface-left {
+    display: flex;
+    gap: 6px;
+    align-items: stretch;
+  }
+
+  .meter {
+    width: 12px;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+    min-height: 120px;
+  }
+  .meter::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-radius: 2px;
+  }
+  .meter-x { background: rgba(240,72,72,0.15); }
+  .meter-x::after { height: 65%; background: linear-gradient(to top, var(--red), rgba(240,72,72,0.3)); }
+  .meter-y { background: rgba(48,232,72,0.15); }
+  .meter-y::after { height: 45%; background: linear-gradient(to top, var(--green), rgba(48,232,72,0.3)); }
+  .meter-z { background: rgba(72,136,240,0.15); }
+  .meter-z::after { height: 80%; background: linear-gradient(to top, var(--blue), rgba(72,136,240,0.3)); }
+
+  .viz-box {
+    flex: 1;
+    background: #050509;
+    border: 1px solid var(--accent-dim);
+    border-radius: 4px;
+    min-height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .viz-box svg { width: 100%; height: 100%; }
+
+  .interface-right {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .dials-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .dial {
+    text-align: center;
+    width: 48px;
+  }
+  .dial-label {
+    font-size: 0.75em;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+  .dial-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--accent-dim);
+    margin: 0 auto 2px;
+    position: relative;
+  }
+  .dial-circle::after {
+    content: '';
+    position: absolute;
+    width: 2px;
+    height: 10px;
+    background: var(--accent);
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%) rotate(var(--rot, 0deg));
+    transform-origin: bottom center;
+    border-radius: 1px;
+  }
+  .dial-value {
+    font-size: 0.7em;
+    color: var(--text-dim);
+    font-family: monospace;
+  }
+
+  .mapping-section {
+    background: var(--surface2);
+    border-radius: 4px;
+    padding: 10px;
+  }
+  .mapping-label {
+    font-size: 0.75em;
+    color: var(--accent-dim);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .mapping-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: 0.8em;
+  }
+  .axis-label { font-weight: 700; width: 14px; }
+  .axis-x { color: var(--red); }
+  .axis-y { color: var(--green); }
+  .axis-z { color: var(--blue); }
+
+  .preset-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-bottom: 8px;
+  }
+  .preset-name {
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.95em;
+  }
+  .preset-values {
+    font-family: monospace;
+    font-size: 0.85em;
+    color: var(--text-dim);
+    margin: 4px 0;
+  }
+  .preset-desc {
+    font-size: 0.88em;
+    color: var(--text-dim);
+  }
+
+  .hz-table {
+    margin: 16px 0;
+  }
+  .hz-table td:first-child {
+    font-family: monospace;
+    color: var(--accent);
+    font-weight: 600;
+    text-align: center;
+    width: 120px;
+  }
+  .hz-table td:last-child {
+    font-family: monospace;
+  }
+
+  .equations {
+    text-align: center;
+    padding: 20px;
+    font-size: 1.1em;
+    font-style: italic;
+    color: var(--text-dim);
+    line-height: 2;
+  }
+
+  .tip {
+    background: var(--surface);
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.92em;
+  }
+
+  .footer {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.9em;
+    margin-top: 60px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 640px) {
+    .interface-diagram { grid-template-columns: 1fr; }
+    .dials-row { flex-wrap: wrap; }
+    body { padding: 20px 16px 60px; }
+    h1 { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Butterfly Chaos <span>Lorenz Attractor Modulation for Ableton Live</span></h1>
+<p class="subtitle">A Max for Live MIDI effect that uses the Lorenz strange attractor &mdash; the mathematical system behind the &ldquo;butterfly effect&rdquo; &mdash; to generate three channels of chaotic, never-repeating modulation. Map each axis (X, Y, Z) to any parameter in your Live set for organic, evolving movement that no LFO or random source can replicate.</p>
+
+<hr>
+
+<h2>Installation</h2>
+
+<p><strong>Frozen device (single file):</strong> Drop <code>Butterfly Chaos.amxd</code> into your User Library:</p>
+<pre>~/Music/Ableton/User Library/Presets/MIDI Effects/Max MIDI Effect/</pre>
+
+<p>In Live&rsquo;s browser, navigate to <strong>MIDI Effects &gt; Max MIDI Effect</strong> and drag <strong>Butterfly Chaos</strong> onto any MIDI track. The device passes all MIDI through unmodified &mdash; it only generates modulation.</p>
+
+<hr>
+
+<h2>Interface Overview</h2>
+
+<div class="interface-diagram">
+  <div class="interface-header">
+    <span class="interface-title">BUTTERFLY CHAOS</span>
+    <span>
+      <span class="interface-btn">Reset</span>
+    </span>
+  </div>
+  <div class="interface-left">
+    <div class="meter meter-x"></div>
+    <div class="meter meter-y"></div>
+    <div class="meter meter-z"></div>
+    <div class="viz-box">
+      <svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+        <path d="M60,60 Q40,20 70,30 Q100,40 100,60 Q100,80 130,90 Q160,100 140,60 Q120,20 100,60 Q80,100 60,60" fill="none" stroke="url(#trail)" stroke-width="1.5" opacity="0.7"/>
+        <path d="M60,60 Q50,40 65,35 Q80,30 85,50 Q90,70 100,75 Q110,80 120,70 Q130,60 125,45 Q120,30 110,55" fill="none" stroke="url(#trail)" stroke-width="1" opacity="0.4"/>
+        <circle cx="110" cy="55" r="3" fill="white" opacity="0.9"/>
+        <circle cx="110" cy="55" r="6" fill="white" opacity="0.2"/>
+        <defs>
+          <linearGradient id="trail" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#4888f0" stop-opacity="0.2"/>
+            <stop offset="50%" stop-color="#b08cff" stop-opacity="0.6"/>
+            <stop offset="100%" stop-color="#f0a030" stop-opacity="0.9"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+  </div>
+  <div class="interface-right">
+    <div class="dials-row">
+      <div class="dial">
+        <div class="dial-label">&sigma;</div>
+        <div class="dial-circle" style="--rot: -30deg"></div>
+        <div class="dial-value">10.0</div>
+      </div>
+      <div class="dial">
+        <div class="dial-label">&rho;</div>
+        <div class="dial-circle" style="--rot: 15deg"></div>
+        <div class="dial-value">28.0</div>
+      </div>
+      <div class="dial">
+        <div class="dial-label">&beta;</div>
+        <div class="dial-circle" style="--rot: -45deg"></div>
+        <div class="dial-value">2.67</div>
+      </div>
+      <div class="dial">
+        <div class="dial-label" style="color:var(--accent)">Spd/Hz</div>
+        <div class="dial-circle" style="--rot: -20deg"></div>
+        <div class="dial-value">1.0</div>
+      </div>
+      <div class="dial">
+        <div class="dial-label">Smo</div>
+        <div class="dial-circle" style="--rot: -35deg"></div>
+        <div class="dial-value">0.30</div>
+      </div>
+    </div>
+    <div class="mapping-section">
+      <div class="mapping-label">Mapping</div>
+      <div class="mapping-row">
+        <span class="axis-label axis-x">X</span>
+        <span class="interface-btn">100%</span>
+        <span class="interface-btn">Map X</span>
+        <span style="color:var(--text-dim)">Filter Freq</span>
+      </div>
+      <div class="mapping-row">
+        <span class="axis-label axis-y">Y</span>
+        <span class="interface-btn">100%</span>
+        <span class="interface-btn">Map Y</span>
+        <span style="color:var(--text-dim)">Reverb Decay</span>
+      </div>
+      <div class="mapping-row">
+        <span class="axis-label axis-z">Z</span>
+        <span class="interface-btn">100%</span>
+        <span class="interface-btn">Map Z</span>
+        <span style="color:var(--text-dim)">&mdash;</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>Left Section</h3>
+<ul>
+  <li><strong>Output meters</strong> &mdash; Three vertical bars showing real-time normalized output of each axis (X red, Y green, Z blue)</li>
+  <li><strong>3D Visualization</strong> &mdash; Isometric projection of the Lorenz attractor trail. Color shifts from cool blue (low Z) to warm orange (high Z). A white dot marks the current position.</li>
+</ul>
+
+<h3>Right Section</h3>
+<ul>
+  <li><strong>Lorenz parameter dials</strong> &mdash; Five dials controlling the attractor&rsquo;s behavior</li>
+  <li><strong>Spd/Hz toggle</strong> &mdash; Sits above the Speed dial, switches between speed and frequency mode</li>
+  <li><strong>Mapping section</strong> &mdash; Three rows for mapping each axis to any Live parameter</li>
+</ul>
+
+<hr>
+
+<h2>Controls</h2>
+
+<h3>Lorenz Parameters</h3>
+<p>These dials control the mathematical constants of the Lorenz system. The default values produce the classic butterfly-shaped attractor.</p>
+
+<table>
+  <tr><th>Dial</th><th>Range</th><th>Default</th><th>Effect</th></tr>
+  <tr><td><strong>&sigma; (Sigma)</strong></td><td>1 &ndash; 30</td><td>10.0</td><td>Coupling strength between X and Y. Higher values make the system more responsive.</td></tr>
+  <tr><td><strong>&rho; (Rho)</strong></td><td>1 &ndash; 60</td><td>28.0</td><td>Drives the system&rsquo;s energy. Below ~24.7 the attractor collapses; above, it&rsquo;s chaotic. Higher values widen the wings.</td></tr>
+  <tr><td><strong>&beta; (Beta)</strong></td><td>0.1 &ndash; 10</td><td>2.667</td><td>Damping factor on the Z axis. Lower values let Z swing higher.</td></tr>
+  <tr><td><strong>Speed</strong></td><td>0.01 &ndash; 5.0</td><td>1.0</td><td>Evolution rate. 1.0 = real-time, 5.0 = 5x faster. In Hz mode, maps exponentially to frequency.</td></tr>
+  <tr><td><strong>Smooth</strong></td><td>0 &ndash; 0.99</td><td>0.3</td><td>Low-pass smoothing. 0 = raw/jittery, 0.99 = very sluggish. Tames fast modulation into slower gestures.</td></tr>
+</table>
+
+<h3>Presets</h3>
+<div class="preset-card">
+  <div class="preset-name">Classic Butterfly</div>
+  <div class="preset-values">&sigma;=10 &rho;=28 &beta;=2.667 Spd=1.0 Smo=0.3</div>
+  <div class="preset-desc">The default. Smooth chaotic motion across all three axes.</div>
+</div>
+<div class="preset-card">
+  <div class="preset-name">Slow Drift</div>
+  <div class="preset-values">Spd=0.2 Smo=0.7</div>
+  <div class="preset-desc">Glacial parameter movement. Modulation evolves over minutes. Good for ambient textures.</div>
+</div>
+<div class="preset-card">
+  <div class="preset-name">Nervous Flutter</div>
+  <div class="preset-values">Spd=3.0 Smo=0.0</div>
+  <div class="preset-desc">Rapid, twitchy modulation with raw output. Good for glitchy or industrial textures.</div>
+</div>
+<div class="preset-card">
+  <div class="preset-name">Edge of Chaos</div>
+  <div class="preset-values">&rho;=24</div>
+  <div class="preset-desc">Near the bifurcation point. The system hesitates between order and chaos &mdash; long pauses punctuated by sudden bursts.</div>
+</div>
+<div class="preset-card">
+  <div class="preset-name">Wide Swings</div>
+  <div class="preset-values">&rho;=50 &sigma;=15</div>
+  <div class="preset-desc">Bigger wings, more extreme values. Maximum modulation range with dramatic jumps between lobes.</div>
+</div>
+
+<hr>
+
+<h2>Spd / Hz Toggle</h2>
+
+<p>Sits directly above the Speed dial. Switches between two speed modes:</p>
+
+<h3>Spd (default)</h3>
+<p>The Speed dial works as a direct multiplier (0.01&ndash;5.0). 1.0 is real-time, 5.0 is five times faster.</p>
+
+<h3>Hz</h3>
+<p>The Speed dial maps exponentially to a frequency in Hz, pushing the attractor into audio-rate territory:</p>
+
+<table class="hz-table">
+  <tr><th>Dial Position</th><th>Frequency</th></tr>
+  <tr><td>0</td><td>0.1 Hz</td></tr>
+  <tr><td>1</td><td>1 Hz</td></tr>
+  <tr><td>2</td><td>10 Hz</td></tr>
+  <tr><td>3</td><td>100 Hz</td></tr>
+  <tr><td>4</td><td>1,000 Hz</td></tr>
+  <tr><td>5</td><td>10,000 Hz</td></tr>
+</table>
+
+<p>At audio rates, the chaotic modulation becomes so fast that it affects the <em>timbre</em> of the mapped parameter rather than producing audible parameter sweeps. This creates gritty, organic textures &mdash; particularly effective on filter cutoff, distortion drive, or granular parameters.</p>
+
+<p>When you toggle back to Spd, the dial stays at its current position and is interpreted as the normal 0&ndash;5 speed multiplier again.</p>
+
+<hr>
+
+<h2>Mapping Parameters</h2>
+
+<h3>How to Map</h3>
+<ol>
+  <li>Click <strong>Map X</strong>, <strong>Map Y</strong>, or <strong>Map Z</strong> &mdash; the button changes to &ldquo;Mapping...&rdquo;</li>
+  <li>Click any parameter anywhere in Live (a knob, slider, fader, send amount, etc.)</li>
+  <li>The mapping is captured. The parameter name appears next to the button.</li>
+  <li>The axis now continuously modulates that parameter.</li>
+</ol>
+
+<h3>How to Unmap</h3>
+<p>Click the <strong>Map</strong> button for an axis that is already mapped. The mapping clears and the destination shows &ldquo;---&rdquo;.</p>
+
+<h3>Amount Controls</h3>
+<p>Each axis has a number box (0&ndash;100%) that scales its modulation depth:</p>
+<ul>
+  <li><strong>100%</strong> &mdash; Full range. The attractor&rsquo;s output spans the parameter&rsquo;s entire min&ndash;max range.</li>
+  <li><strong>50%</strong> &mdash; Half range. Modulation stays closer to center.</li>
+  <li><strong>0%</strong> &mdash; No modulation. Axis is muted.</li>
+</ul>
+<p>Amount controls are automatable &mdash; use Live&rsquo;s automation to fade modulation depth in and out over time.</p>
+
+<h3>Mapping Ideas</h3>
+<table>
+  <tr><th>Mapping</th><th>Character</th></tr>
+  <tr><td>X &rarr; Filter Cutoff</td><td>Unpredictable timbral shifts</td></tr>
+  <tr><td>Y &rarr; Reverb Dry/Wet</td><td>Space that breathes and contracts</td></tr>
+  <tr><td>Z &rarr; Delay Feedback</td><td>Cascading echoes that build and retreat</td></tr>
+  <tr><td>X &rarr; Pan, Y &rarr; Volume</td><td>Spatial movement through the stereo field</td></tr>
+  <tr><td>X, Y, Z &rarr; Three sends</td><td>A sound that drifts between three effect worlds</td></tr>
+  <tr><td>Z &rarr; Distortion Drive</td><td>Asymmetric Z axis: drive builds gradually then drops</td></tr>
+</table>
+
+<hr>
+
+<h2>The Lorenz Attractor</h2>
+
+<p>The Lorenz system is a set of three coupled differential equations discovered by meteorologist Edward Lorenz in 1963 while modeling atmospheric convection:</p>
+
+<div class="equations">
+  dx/dt = &sigma;(y &minus; x)<br>
+  dy/dt = x(&rho; &minus; z) &minus; y<br>
+  dz/dt = xy &minus; &beta;z
+</div>
+
+<p>The system is <strong>deterministic</strong> (no randomness) but <strong>chaotic</strong> &mdash; infinitesimally close starting points diverge exponentially over time. The trajectory never repeats and never settles into a periodic orbit, yet it&rsquo;s confined to a bounded region of space shaped like a butterfly&rsquo;s wings.</p>
+
+<h3>Axis Characteristics</h3>
+<table>
+  <tr><th>Axis</th><th>Character</th></tr>
+  <tr><td><strong style="color:var(--red)">X</strong></td><td>Swings symmetrically between the two &ldquo;wings.&rdquo; Produces the most dramatic jumps as the trajectory flips from one lobe to the other.</td></tr>
+  <tr><td><strong style="color:var(--green)">Y</strong></td><td>Similar range to X but phase-shifted. Correlates with X during smooth arcs but diverges during wing transitions.</td></tr>
+  <tr><td><strong style="color:var(--blue)">Z</strong></td><td>Always positive, asymmetric. Rises gradually as the trajectory spirals outward, then dips during wing crossings. Suited to parameters where you want slow builds with sudden drops.</td></tr>
+</table>
+
+<hr>
+
+<h2>Tips</h2>
+
+<div class="tip"><strong>All parameters are automatable</strong> in Live. Automate Speed for sections that shift between slow evolution and rapid chaos. Automate Amount to bring modulation in and out.</div>
+
+<div class="tip"><strong>Low Speed + High Smooth</strong> creates glacial modulation &mdash; parameters drift over minutes. Good for ambient textures.</div>
+
+<div class="tip"><strong>High Speed + Low Smooth</strong> creates nervous, twitchy modulation. Good for glitchy or industrial textures.</div>
+
+<div class="tip"><strong>Hz mode</strong> turns the attractor into a chaotic audio-rate modulation source. Try mapping to filter cutoff at 100&ndash;1000 Hz for aggressive, living distortion effects.</div>
+
+<div class="tip"><strong>Rho is the most dramatic parameter.</strong> Sweep it slowly from 20 to 40 and listen to the system transition from stable to chaotic and back.</div>
+
+<div class="tip"><strong>Multiple instances</strong> with similar Lorenz parameters will track closely but diverge over time due to floating-point differences &mdash; great for correlated but non-identical modulation across tracks.</div>
+
+<div class="tip"><strong>The visualization is not decorative</strong> &mdash; it shows you where the attractor is and where it&rsquo;s been. Learn to read the wings and you&rsquo;ll anticipate the modulation.</div>
+
+<hr>
+
+<h2>Technical Details</h2>
+
+<table>
+  <tr><td><strong>Update rate</strong></td><td>50 Hz (20ms metro)</td></tr>
+  <tr><td><strong>Engine</strong></td><td>JavaScript Lorenz integrator with adaptive sub-stepping (up to 200 steps/tick)</td></tr>
+  <tr><td><strong>Normalization</strong></td><td>X: &plusmn;25, Y: &plusmn;30, Z: 0&ndash;55 (empirical bounds)</td></tr>
+  <tr><td><strong>MIDI</strong></td><td>Full passthrough (midiin &rarr; midiout). No MIDI data is generated or modified.</td></tr>
+  <tr><td><strong>Parameter control</strong></td><td>LiveAPI <code>set("value")</code> for mapped parameters</td></tr>
+  <tr><td><strong>Visualization</strong></td><td>JSUI, isometric projection, 600-point trail, Z-based color mapping</td></tr>
+</table>
+
+<hr>
+
+<h2>Troubleshooting</h2>
+
+<table>
+  <tr><th>Problem</th><th>Solution</th></tr>
+  <tr><td>No modulation</td><td>Check that at least one axis is mapped (destination shows a name, not &ldquo;---&rdquo;)</td></tr>
+  <tr><td>Modulation stopped</td><td>Attractor may have collapsed. Click Reset, or ensure Rho is above 24.</td></tr>
+  <tr><td>Output is static</td><td>Smooth may be too high (0.99). Lower it. Or Amount may be at 0%.</td></tr>
+  <tr><td>Visualization empty</td><td>Device just loaded. Wait a moment for the trail to build.</td></tr>
+  <tr><td>JS files not found</td><td>Ensure both <code>.js</code> files are next to the <code>.amxd</code>, or freeze the device in Max.</td></tr>
+  <tr><td>Device won&rsquo;t load</td><td>Must be on a MIDI track, not an audio track.</td></tr>
+</table>
+
+<div class="footer">
+  <p><em>Butterfly Chaos by Ryan La Roche</em></p>
+</div>
+
+</body>
+</html>
